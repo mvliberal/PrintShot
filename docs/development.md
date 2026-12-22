@@ -31,7 +31,7 @@ uv run --no-sync pytest
 
 O teste da bandeja usa uma conexão D-Bus privada e verifica a estrutura do menu e o despacho das ações. A validação visual no GNOME exige uma sessão gráfica com AppIndicator.
 
-Os testes da interface são ignorados quando GTK4 ou Libadwaita não estão disponíveis. O fluxo de CI também constrói o Flatpak e verifica a importação do aplicativo no pacote.
+Os testes da interface são ignorados quando GTK4 ou Libadwaita não estão disponíveis. O fluxo de CI também constrói o Flatpak e verifica a importação do aplicativo no pacote. O workflow `release.yml` reutiliza esse CI e publica uma Release no GitHub (com o bundle `.flatpak` anexado) quando uma tag `v*.*.*` é enviada — veja [Publicação de versões](releasing.md).
 
 ## Dependências
 

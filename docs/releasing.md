@@ -32,7 +32,15 @@ O PrintShot segue [Versionamento Semântico](https://semver.org/lang/pt-BR/):
   git push origin main --tags
   ~~~
 
-- [ ] Publicar/atualizar no Flathub (PR no repositório `flathub/flathub` com o manifesto).
+- [ ] A Release é criada automaticamente pelo workflow
+  `.github/workflows/release.yml` ao receber a tag `v*.*.*`: ele roda o
+  CI completo, confere se a versão da tag bate com `pyproject.toml`,
+  `src/printshot/__init__.py` e o `<release>` do metainfo, monta o
+  bundle `printshot-vX.Y.Z.flatpak` e publica a Release no GitHub com
+  notas geradas a partir dos commits. Pré-requisito único no GitHub:
+  **Settings → Actions → General → Workflow permissions = Read and
+  write permissions** (nenhum secret é necessário).
+- [ ] Publicar/atualizar no Flathub (PR no repositório `flathub/flathub` com o manifesto) — esse passo continua manual.
 
 ## Antes de publicar
 

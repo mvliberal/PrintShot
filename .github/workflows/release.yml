@@ -1,0 +1,68 @@
+name: Release
+
+# Publica uma Release quando uma tag de versão (v*.*.*) é enviada.
+# Pré-requisito no GitHub: Settings -> Actions -> General ->
+# Workflow permissions = "Read and write permissions"
+# (o job abaixo também declara contents: write).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publicar release
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Conferir versão da tag nos arquivos do projeto
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"${v}\"" pyproject.toml
+          grep -qx "__version__ = \"${v}\"" src/printshot/__init__.py
+          grep -q "<release version=\"${v}\"" data/io.github.marcus.PrintShot.metainfo.xml
+
+      - name: Instalar ferramentas de build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            flatpak flatpak-builder appstream
+
+      - name: Adicionar o remoto Flathub
+        run: flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Instalar runtime e SDK do GNOME 51
+        run: flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Construir bundle .flatpak
+        run: |
+          flatpak-builder --repo=repo --force-clean build-dir flatpak/io.github.marcus.PrintShot.yml
+          flatpak build-bundle repo "printshot-${GITHUB_REF_NAME}.flatpak" io.github.marcus.PrintShot
+
+      - name: Criar release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            gh release upload "${tag}" "printshot-${tag}.flatpak" --clobber
+          else
+            gh release create "${tag}" \
+              --title "PrintShot ${tag}" \
+              --generate-notes \
+              "printshot-${tag}.flatpak"
+          fi
