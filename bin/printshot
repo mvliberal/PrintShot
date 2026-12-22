@@ -1,0 +1,5 @@
+#!/bin/sh
+# Executa o PrintShot direto do código-fonte (modo desenvolvimento).
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m printshot "$@"

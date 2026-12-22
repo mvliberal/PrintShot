@@ -1,0 +1,57 @@
+app-id: io.github.marcus.PrintShot
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: printshot
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-pictures:create
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Portais XDG (captura, arquivos) são acessíveis via sandbox sem permissão extra.
+
+modules:
+  - name: printshot
+    buildsystem: simple
+    build-commands:
+      - install -d /app/share
+      - cp -r src/printshot /app/share/
+      - install -Dm755 flatpak/printshot.sh /app/bin/printshot
+      - install -Dm644 data/io.github.marcus.PrintShot.desktop
+        /app/share/applications/io.github.marcus.PrintShot.desktop
+      - install -Dm644 data/io.github.marcus.PrintShot.metainfo.xml
+        /app/share/metainfo/io.github.marcus.PrintShot.metainfo.xml
+      - install -Dm644 data/icons/hicolor/512x512/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/512x512/apps/io.github.marcus.PrintShot.png
+      - install -Dm644 data/icons/hicolor/256x256/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/256x256/apps/io.github.marcus.PrintShot.png
+      - install -Dm644 data/icons/hicolor/128x128/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/128x128/apps/io.github.marcus.PrintShot.png
+      - install -Dm644 data/icons/hicolor/64x64/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/64x64/apps/io.github.marcus.PrintShot.png
+      - install -Dm644 data/icons/hicolor/48x48/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/48x48/apps/io.github.marcus.PrintShot.png
+      - install -Dm644 data/icons/hicolor/32x32/apps/io.github.marcus.PrintShot.png
+        /app/share/icons/hicolor/32x32/apps/io.github.marcus.PrintShot.png
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .venv
+          - .flatpak-builder
+          - build-dir
+          - .pytest_cache
+          - .ruff_cache
+          - __pycache__
+          - .github
+          - docs
+          - dist
+
+# Nota: o runtime org.gnome.Platform já traz Python 3, PyGObject, GTK4,
+# Libadwaita, GdkPixbuf e pycairo. O PrintShot não usa nenhuma dependência
+# Python extra, então não há módulos pip no manifesto (build reprodutível).

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="20" role="img" aria-label="Flatpak: GNOME">
+  <title>Flatpak: GNOME</title>
+  <clipPath id="r"><rect width="108" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#r)">
+    <path fill="#40464f" d="M0 0h61v20H0z"/>
+    <path fill="#3979b9" d="M61 0h47v20H61z"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="30.5" y="14">Flatpak</text>
+    <text x="84.5" y="14">GNOME</text>
+  </g>
+</svg>

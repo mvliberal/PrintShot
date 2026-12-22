@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, tipos e testes (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar dependências nativas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libcairo2-dev libgirepository-2.0-dev \
+            gir1.2-gdkpixbuf-2.0 gir1.2-gtk-4.0 gir1.2-adw-1 \
+            desktop-file-utils xvfb
+
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Configurar uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Instalar dependências do projeto
+        run: uv sync --locked --all-groups
+
+      - name: Ruff (lint)
+        run: uv run --no-sync ruff check .
+
+      - name: Ruff (formatação)
+        run: uv run --no-sync ruff format --check .
+
+      - name: Verificação de tipos (ty)
+        run: uv run --no-sync ty check src
+
+      - name: Testes
+        run: xvfb-run -a uv run --no-sync pytest
+
+      - name: Validar arquivo desktop
+        run: desktop-file-validate data/io.github.marcus.PrintShot.desktop
+
+  flatpak:
+    name: Build Flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar ferramentas de build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            flatpak flatpak-builder appstream xvfb
+
+      - name: Adicionar o remoto Flathub
+        run: flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Instalar runtime e SDK do GNOME 51
+        run: flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Construir e instalar o Flatpak
+        run: flatpak-builder --user --install --force-clean build-dir flatpak/io.github.marcus.PrintShot.yml
+
+      - name: Verificar importação do aplicativo no pacote
+        run: >-
+          xvfb-run -a flatpak run --command=python3 io.github.marcus.PrintShot
+          -c "import sys; sys.path.insert(0, '/app/share');
+          import printshot.app.application as app;
+          print(app.APP_ID, app.PrintShotApplication)"

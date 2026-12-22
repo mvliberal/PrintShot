@@ -1,0 +1,33 @@
+[Desktop Entry]
+Name=PrintShot
+GenericName=Captura de tela
+Comment=Capture a tela e recorte uma região rapidamente
+Exec=printshot
+Icon=io.github.marcus.PrintShot
+Terminal=false
+Type=Application
+Categories=Graphics;
+Keywords=screenshot;capture;print;captura;printscreen;
+StartupNotify=false
+Actions=Settings;About;Quit;
+
+[Desktop Action Settings]
+Name=Settings
+Name[pt_BR]=Configurações
+Name[pt_PT]=Definições
+Name[es]=Configuración
+Exec=printshot --preferences
+
+[Desktop Action About]
+Name=About
+Name[pt_BR]=Sobre
+Name[pt_PT]=Sobre
+Name[es]=Acerca de
+Exec=printshot --about
+
+[Desktop Action Quit]
+Name=Quit
+Name[pt_BR]=Sair
+Name[pt_PT]=Sair
+Name[es]=Salir
+Exec=printshot --quit

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.marcus.PrintShot</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>PrintShot</name>
+  <summary>Captura de tela com seleção de região</summary>
+  <description>
+    <p>
+      PrintShot é uma ferramenta leve de captura de tela para Linux, no estilo
+      do Lightshot: aperte um atalho, arraste para selecionar a região desejada
+      e pronto.
+    </p>
+    <p>
+      Em Wayland a captura é feita pelo XDG Desktop Portal, o caminho suportado
+      pelo GNOME/KDE, então funciona sem permissões especiais.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.marcus.PrintShot.desktop</launchable>
+  <developer id="io.github.marcus">
+    <name>Marcus</name>
+  </developer>
+  <releases>
+    <release version="0.1.1" date="2026-12-22">
+      <description>
+        <p>Mostra as dimensões da região em tempo real durante a seleção.</p>
+        <p>Melhorias no menu da bandeja, nas preferências e no diálogo Sobre.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-21">
+      <description>
+        <p>Primeira versão: captura, seleção de região, cópia e salvamento.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>
