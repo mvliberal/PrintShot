@@ -433,7 +433,7 @@ class EditorOverlay(Adw.ApplicationWindow):
         # Ctrl+Z/C precisam desfazer/copiar o texto, e Esc fecha o popover,
         # não o editor. Este controlador roda em CAPTURE, então sem esta
         # guarda ele roubaria as teclas antes do Entry vê-las.
-        if isinstance(self.get_focus(), Gtk.Editable):
+        if isinstance(self.get_focus(), Gtk.Entry):
             return False
         if keyval == Gdk.KEY_Escape:
             self._fechar()

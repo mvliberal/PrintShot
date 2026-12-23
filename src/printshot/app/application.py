@@ -300,7 +300,7 @@ class PrintShotApplication(Adw.Application):
         if monitor is None or display is None:
             return image, monitor
         monitors = display.get_monitors()
-        lista = [monitors.get_item(i) for i in range(monitors.get_n_items())]
+        lista = [m for i in range(monitors.get_n_items()) if (m := monitors.get_item(i)) is not None]
         if len(lista) <= 1:
             return image, monitor
         escalas = {m.get_scale_factor() for m in lista}
